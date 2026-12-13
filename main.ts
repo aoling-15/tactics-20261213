@@ -1,3 +1,6 @@
+// Cinderward Tactics — entrypoint for best-turn-based-tactics-game-20261213-1600.
+// A 10x8 grid tactics campaign: four classes, terrain cover and height, enemy AI,
+// three encounters with between-battle upgrade drafts. Built 2026-12-14.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
