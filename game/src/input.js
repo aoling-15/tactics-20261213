@@ -27,6 +27,7 @@
     'ArrowLeft': { type: 'cursor', dx: -1, dy: 0 },
     'ArrowRight': { type: 'cursor', dx: 1, dy: 0 },
     'q': { type: 'ability' }, 'Q': { type: 'ability' },
+    'c': { type: 'codex' }, 'C': { type: 'codex' },
     'o': { type: 'overwatch' }, 'O': { type: 'overwatch' }
   };
 

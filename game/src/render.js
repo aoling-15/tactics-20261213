@@ -28,6 +28,8 @@
       if (ch === '^') base = checker ? '#4a3f30' : '#443a2c';
       if (ch === '~') base = checker ? '#1d2c3d' : '#1a2838';
       if (ch === '#') base = '#33333d';
+      if (ch === 'r') base = checker ? '#35313a' : '#302c35';
+      if (ch === 'v') base = checker ? '#3d2a24' : '#382620';
       ctx.fillStyle = base;
       ctx.fillRect(px, py, TILE, TILE);
 
@@ -43,6 +45,8 @@
       else if (ch === '^') drawHill(px, py);
       else if (ch === '#') drawRuin(px, py, x, y);
       else if (ch === '~') drawWater(px, py, x, y, time);
+      else if (ch === 'r') drawRubble(px, py, x, y);
+      else if (ch === 'v') drawVent(px, py, x, y, time);
 
       ctx.strokeStyle = 'rgba(10,12,18,0.55)';
       ctx.lineWidth = 1.5;
@@ -123,6 +127,36 @@
       }
     }
 
+    function drawRubble(px, py, x, y) {
+      for (var i = 0; i < 7; i++) {
+        var rx = px + 14 + hash(x, y, i + 30) * 64;
+        var ry = py + 20 + hash(y, x, i + 40) * 56;
+        var rw = 12 + hash(x, y, i + 50) * 18;
+        ctx.fillStyle = i % 2 ? '#4c4653' : '#5a5464';
+        ctx.beginPath();
+        ctx.moveTo(rx, ry); ctx.lineTo(rx + rw, ry - 4);
+        ctx.lineTo(rx + rw - 4, ry + 9); ctx.lineTo(rx + 3, ry + 10);
+        ctx.closePath(); ctx.fill();
+      }
+      badge(px, py, '🛡', 'rgba(200,190,220,0.9)');
+    }
+
+    function drawVent(px, py, x, y, time) {
+      var pulse = 0.5 + 0.5 * Math.sin(time / 340 + x + y);
+      var grad = ctx.createRadialGradient(px + 48, py + 52, 4, px + 48, py + 52, 38);
+      grad.addColorStop(0, 'rgba(255,214,120,' + (0.75 + pulse * 0.25) + ')');
+      grad.addColorStop(0.45, 'rgba(255,110,50,0.65)');
+      grad.addColorStop(1, 'rgba(255,80,30,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.ellipse(px + 48, py + 52, 38, 26, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(20,10,8,0.7)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px + 22, py + 58); ctx.lineTo(px + 42, py + 48);
+      ctx.lineTo(px + 58, py + 60); ctx.lineTo(px + 76, py + 50);
+      ctx.stroke();
+      badge(px, py, '🔥', 'rgba(255,170,90,0.95)');
+    }
+
     function badge(px, py, glyph, color) {
       ctx.fillStyle = 'rgba(10,12,18,0.55)';
       ctx.beginPath(); ctx.arc(px + TILE - 14, py + 14, 10, 0, 7); ctx.fill();
@@ -135,6 +169,33 @@
     /* ---------- overlays ---------- */
     function drawOverlays(state, view, time) {
       var pulse = 0.5 + 0.5 * Math.sin(time / 260);
+      // reach objective: the far lantern
+      if (state.objective && state.objective.exit) {
+        var ex = state.objective.exit;
+        ctx.fillStyle = 'rgba(255,196,107,' + (0.22 + pulse * 0.16) + ')';
+        ctx.fillRect(ex.x * TILE + 2, ex.y * TILE + 2, TILE - 4, TILE - 4);
+        ctx.strokeStyle = '#ffc46b'; ctx.lineWidth = 3.5;
+        ctx.strokeRect(ex.x * TILE + 4, ex.y * TILE + 4, TILE - 8, TILE - 8);
+        ctx.font = '40px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🏮', ex.x * TILE + TILE / 2, ex.y * TILE + TILE / 2 - 4);
+        ctx.font = '900 13px sans-serif'; ctx.fillStyle = '#ffd9a0';
+        ctx.fillText('EXIT', ex.x * TILE + TILE / 2, ex.y * TILE + TILE - 14);
+      }
+      // telegraphed intent lines: foe -> its forecast target
+      (view.intentLines || []).forEach(function (line) {
+        var a = tileCenter(line.x1, line.y1), b = tileCenter(line.x2, line.y2);
+        ctx.strokeStyle = line.kind === 'attack' ? 'rgba(255,107,107,0.55)'
+          : line.kind === 'blast' ? 'rgba(255,154,60,0.7)'
+          : 'rgba(183,140,255,0.55)';
+        ctx.lineWidth = line.next ? 3.5 : 2;
+        ctx.setLineDash([7, 6]);
+        ctx.lineDashOffset = -time / 40;
+        ctx.beginPath(); ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath(); ctx.arc(b.px, b.py, line.next ? 7 : 5, 0, 7); ctx.fill();
+      });
       if (view.threatTiles) {
         ctx.fillStyle = 'rgba(183,140,255,0.16)';
         view.threatTiles.forEach(function (t) { ctx.fillRect(t.x * TILE + 2, t.y * TILE + 2, TILE - 4, TILE - 4); });
@@ -253,6 +314,12 @@
       var status = '';
       if (unit.overwatch) status += '👁';
       if (unit.stunned) status += '💫';
+      if (unit.status) {
+        if (unit.status.burn > 0) status += '🔥';
+        if (unit.status.marked > 0) status += '◎';
+        if (unit.status.suppressed > 0) status += '▼';
+        if (unit.status.challenge > 0) status += '⚑';
+      }
       if (status) {
         ctx.font = '19px sans-serif';
         ctx.fillText(status, c.px - R + 2, cy - R + 4);
@@ -267,7 +334,9 @@
       if (frac > 0) { roundRect(bx, by, bw * frac, 11, 4); ctx.fill(); }
       ctx.fillStyle = '#fff';
       ctx.font = '800 11.5px sans-serif';
-      ctx.fillText(unit.hp + '/' + unit.maxHp, c.px, by + 6);
+      var shield = unit.status && unit.status.shield > 0
+        ? ' 🛡' + unit.status.shield : '';
+      ctx.fillText(unit.hp + '/' + unit.maxHp + shield, c.px, by + 6);
 
       // AP pips for wardens
       if (isPlayer && view.phase === 'player') {

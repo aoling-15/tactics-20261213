@@ -6,8 +6,10 @@
   var CW = (window.CW = window.CW || {});
 
   var ctx = null, master = null, muted = false, musicTimer = null, noteIdx = 0;
+  var unlocked = false; // no AudioContext before a user gesture (autoplay policy)
 
   function ensure() {
+    if (!unlocked) return false;
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
@@ -88,7 +90,7 @@
   }
 
   CW.Audio = {
-    unlock: function () { if (ensure()) scheduleMusic(); },
+    unlock: function () { unlocked = true; if (ensure()) scheduleMusic(); },
     play: function (name) { if (SFX[name]) SFX[name](); },
     toggleMute: function () {
       muted = !muted;

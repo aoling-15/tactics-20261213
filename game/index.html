@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Cinderward Tactics — turn-based squad battles on the Ashen Coast</title>
-<meta name="description" content="A complete turn-based tactics game: four wardens, grid battlefield with cover and high ground, enemy AI, three campaign missions and upgrade drafts.">
+<title>Cinderward Tactics: Every foe telegraphs its next shot — break its line, stun it, or take the hit you saw coming. 12 encounters, 4 districts, 4 wardens, 16 abilities, 9 foe types, 12 upgrades, 3 objective types</title>
+<meta name="description" content="Turn-based squad tactics where every foe telegraphs its next shot. 12 procedurally generated encounters across 4 districts, 4 wardens with 16 abilities, 9 foe types with 9 AI behaviours, 6 status effects, 7 terrain types and 12 draft upgrades.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -18,12 +18,15 @@
       </div>
     </div>
     <div id="top-actions">
+      <button id="btn-codex" class="icon-btn" title="Codex (C)" aria-label="Codex">📖</button>
       <button id="btn-help" class="icon-btn" title="How to play (H)" aria-label="How to play">?</button>
       <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause">❚❚</button>
       <button id="btn-mute" class="icon-btn" title="Mute (M)" aria-label="Mute">♪</button>
       <button id="btn-restart" class="icon-btn" title="Restart campaign" aria-label="Restart">↺</button>
     </div>
   </header>
+
+  <div id="hook-banner" aria-label="The rule of the game"></div>
 
   <section id="turn-strip" aria-label="Turn order">
     <div id="phase-badge">WARDENS' TURN</div>
@@ -36,9 +39,12 @@
       <canvas id="board" width="960" height="768" aria-label="Battlefield grid"></canvas>
       <div id="banner" class="hidden"><span id="banner-text"></span></div>
       <div id="objective"></div>
+      <div id="plan" aria-label="Plan preview"></div>
+      <div id="route" aria-label="Campaign route"></div>
     </section>
 
     <aside id="panel">
+      <div id="forecast" aria-label="Enemy intent forecast"></div>
       <div id="unit-card"></div>
       <div id="preview" class="hidden"></div>
       <div id="actions"></div>
@@ -46,10 +52,12 @@
       <div id="squad-row" aria-label="Your squad"></div>
       <div id="log" aria-label="Battle log"></div>
       <p id="keys-hint">Tap / click a warden, then a blue tile to move, a foe to aim.
-        Keys: 1–4 select · Tab next · E end turn · WASD cursor · Enter confirm · P pause · M mute</p>
+        Keys: 1–4 select · Tab next · Q ability · E end turn · C codex · WASD cursor · Enter confirm · P pause · M mute</p>
     </aside>
   </main>
 </div>
+
+<div id="counts-bar" data-counts aria-label="Game content scale"></div>
 
 <div id="overlay" class="hidden">
   <div id="overlay-card"></div>
